@@ -1,0 +1,42 @@
+
+name: KEY MANAGER - Python Check
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Descomprimir KEY MANAGER
+        run: |
+          mkdir -p proyecto
+          unzip -o *.zip -d proyecto
+
+      - name: Instalar dependencias
+        run: |
+          cd proyecto/onescript_key_manager
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Verificar código Python
+        run: |
+          cd proyecto/onescript_key_manager
+          python -m compileall -q keymanager
+          python -m py_compile run_bot.py run_api.py
+
+      - name: Guardar código como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: KEY-MANAGER-PYTHON
+          path: proyecto/onescript_key_manager/
